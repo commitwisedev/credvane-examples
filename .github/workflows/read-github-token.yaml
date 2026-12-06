@@ -1,0 +1,48 @@
+# Reads a GitHub token from Credvane with the job's OIDC token, then uses it to check out another private repository
+# and call the GitHub API. Nothing secret is stored in this repository.
+#
+# Set up Credvane first (../../terraform), then set these repository variables
+# (Settings → Secrets and variables → Actions → Variables):
+#
+#   CREDVANE_URL        Credvane's address, for example https://credvane.example.com
+#   CREDVANE_IDENTITY   The identity's id (`terraform output identity`)
+#   OTHER_REPOSITORY    The private repository to check out, as owner/name
+#
+# Run it from the Actions tab (workflow_dispatch). It runs on the branch the trust policy names (main by default).
+name: Read a GitHub token from Credvane
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # lets the job ask GitHub for an OIDC token, which Credvane checks against the trust policy
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the GitHub token from Credvane
+        uses: commitwisedev/credvane-action@b3422ea090adb721d1d395645250787a31a3f54f # v1.0.0
+        with:
+          url: ${{ vars.CREDVANE_URL }}
+          identity: ${{ vars.CREDVANE_IDENTITY }}
+          # spec-key=ENV_NAME: the token arrives as GH_TOKEN, masked in the log, for the later steps of this job.
+          credentials: github-read=GH_TOKEN
+
+      - name: Check out the other repository with it
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.OTHER_REPOSITORY }}
+          token: ${{ env.GH_TOKEN }}
+          path: other
+          persist-credentials: false
+
+      - name: Use it with the GitHub CLI
+        # gh reads GH_TOKEN from the environment.
+        env:
+          OTHER_REPOSITORY: ${{ vars.OTHER_REPOSITORY }}
+        run: |
+          gh api user --jq '"Read as " + .login'
+          gh api "repos/$OTHER_REPOSITORY" --jq '"Can see " + .full_name + " (private: " + (.private|tostring) + ")"'
+          ls other

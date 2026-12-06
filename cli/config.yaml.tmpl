@@ -1,0 +1,7 @@
+# A template for `credvane inject -i config.yaml.tmpl -o config.yaml`. Each {{ credvane://<spec-key> }} is replaced
+# with the value; everything else is copied as it is. The output file is created readable only by you.
+registry:
+  url: https://registry.example.com
+  token: {{ credvane://registry-read }}
+github:
+  token: {{ credvane://github-read }}

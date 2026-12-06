@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (ignored by git) and fill in.
+credvane_url      = "https://credvane.example.com"
+github_repository = "example-org/credvane-examples"
+# github_ref      = "refs/heads/main"
