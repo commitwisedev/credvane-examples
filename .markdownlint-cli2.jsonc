@@ -11,5 +11,5 @@
     "MD040": false,
     "MD046": { "style": "fenced" }
   },
-  "ignores": ["**/node_modules/**", "**/dist/**", "**/CHANGELOG.md"]
+  "ignores": ["**/node_modules/**", "**/dist/**", "**/CHANGELOG.md", "**/.terraform/**"]
 }
