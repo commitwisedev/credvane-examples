@@ -9,6 +9,9 @@
 #   OTHER_REPOSITORY    The private repository to check out, as owner/name
 #
 # Run it from the Actions tab (workflow_dispatch). It runs on the branch the trust policy names (main by default).
+#
+# GitHub's hosted runners call Credvane over the internet. If Credvane is private, expose only /api/v1/credentials/*
+# at your proxy (or use a self-hosted runner); the web app, /scim and /api/v1/admin can stay internal.
 name: Read a GitHub token from Credvane
 
 on:
@@ -22,17 +25,6 @@ jobs:
   read:
     runs-on: ubuntu-latest
     steps:
-      - name: Debug the read
-        run: |
-          oidc=$(curl -sf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://credvane.kumbhar.net/w/f8d2b994-4f5c-4536-bdfd-4c0518d521ff" | jq -r .value)
-          code=$(curl -s -o body.json -w '%{http_code}' -D headers.txt \
-            -H "Authorization: Bearer $oidc" -H 'Accept: application/json' \
-            https://credvane.kumbhar.net/api/v1/credentials/github-read)
-          echo "status $code"
-          grep -iv '^set-cookie' headers.txt
-          if [ "$code" != 200 ]; then cat body.json; fi
-          rm -f body.json
       - name: Read the GitHub token from Credvane
         uses: commitwisedev/credvane-action@b3422ea090adb721d1d395645250787a31a3f54f # v1.0.0
         with:
